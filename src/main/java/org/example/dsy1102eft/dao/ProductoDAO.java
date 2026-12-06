@@ -10,5 +10,6 @@ public interface ProductoDAO {
     void insertar(Producto producto) throws PersistenciaException;
     void actualizar(Producto producto) throws PersistenciaException;
     void eliminar(String codigo) throws PersistenciaException;
+    void ingresarProduccion(String codigo, int cantidad) throws PersistenciaException;
 
 }

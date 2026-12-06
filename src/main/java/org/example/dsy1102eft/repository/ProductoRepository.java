@@ -25,4 +25,7 @@ public void actualizarProducto(Producto producto) throws PersistenciaException{
 public void eliminarProducto(String codigo) throws PersistenciaException{
         productoDAO.eliminar(codigo);
 }
+public void ingresarProduccion(String codigo, int cantidad) throws PersistenciaException {
+        productoDAO.ingresarProduccion(codigo, cantidad);
+    }
 }
