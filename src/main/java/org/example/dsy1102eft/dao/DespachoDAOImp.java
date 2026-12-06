@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DespachoDAOImpl implements DespachoDAO{
+public class DespachoDAOImp implements DespachoDAO{
     public List<Despacho> listar() throws PersistenciaException {
         String sql = """
                 SELECT d.numero,d.fecha,d.estado,c.rut,c.nombre,c.direccion,c.telefono
@@ -74,7 +74,7 @@ public class DespachoDAOImpl implements DespachoDAO{
                         if (!fila.next()) {
                             throw new DespachoInvalidoException("El producto seleccionado ya no existe.");
                         }
-                        producto = ProductoDAOImpl.leerProducto(fila);
+                        producto = ProductoDAOImp.leerProducto(fila);
                     }
                 }
                 boolean existe = false;
@@ -211,7 +211,7 @@ public class DespachoDAOImpl implements DespachoDAO{
             try (ResultSet filas = consulta.executeQuery()) {
                 while (filas.next()) {
                     detalles.add(new DetalleDespacho(filas.getDouble("precio_unitario"), filas.getInt("cantidad"),
-                            ProductoDAOImpl.leerProducto(filas)));
+                            ProductoDAOImp.leerProducto(filas)));
                 }
             }
         }
