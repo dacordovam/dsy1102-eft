@@ -11,8 +11,8 @@ public class DetalleDespacho {
     }
 
     public DetalleDespacho(double precioUnitario, int cantidad, Producto producto) {
-        this.precioUnitario = precioUnitario;
-        this.cantidad = cantidad;
+        setPrecioUnitario(precioUnitario);
+        setCantidad(cantidad);
         this.producto = producto;
     }
 
@@ -21,6 +21,9 @@ public class DetalleDespacho {
     }
 
     public void setPrecioUnitario(double precioUnitario) {
+        if (!Double.isFinite(precioUnitario) || precioUnitario <= 0) {
+            throw new IllegalArgumentException("El precio del detalle debe ser positivo.");
+        }
         this.precioUnitario = precioUnitario;
     }
 
@@ -29,6 +32,9 @@ public class DetalleDespacho {
     }
 
     public void setCantidad(int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad del detalle debe ser positiva.");
+        }
         this.cantidad = cantidad;
     }
 
@@ -40,14 +46,13 @@ public class DetalleDespacho {
         this.producto = producto;
     }
 
-    public double calcularSubtotal(){
-        double subtotal = 0;
-        return subtotal;
-    }
+    public double calcularSubtotal() { return validarCantidad() * precioUnitario;}
 
     public int validarCantidad(){
-        int validarCantidad = 0;
-        return validarCantidad;
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad del detalle debe ser positiva.");
+        }
+        return cantidad;
     }
 
 }
