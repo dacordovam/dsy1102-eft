@@ -145,8 +145,8 @@ public class MainController {
 
         tipo.getItems().addAll("Carbonatada", "Natural", "Agua");
         tipoAgua.getItems().addAll("purificada", "mineral", "saborizada");
-        tipo.getSelectionModel().selectFirst();
-        tipoAgua.getSelectionModel().selectFirst();
+        tipo.setPromptText("Seleccionar tipo");
+        tipoAgua.setPromptText("Seleccionar tipo de agua");
         tipo.valueProperty().addListener((obs, anterior, actual) -> actualizarCamposPorTipo());
         actualizarCamposPorTipo();
         buscarProducto.textProperty().addListener((obs, anterior, actual) -> filtrarProductos());
@@ -181,7 +181,7 @@ public class MainController {
             }
             limpiarProducto();
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeProductos.setText(e.getMessage());
+            mostrarAviso(mensajeProductos, e.getMessage(), false);
         }
     }
 
@@ -189,7 +189,7 @@ public class MainController {
     private void editarProducto() {
         Producto anterior = productos.getSelectionModel().getSelectedItem();
         if (anterior == null) {
-            mensajeProductos.setText("Selecciona un producto para editar.");
+            mostrarAviso(mensajeProductos, "Selecciona un producto para editar.", false);
             return;
         }
         productoEnEdicion = anterior;
@@ -232,8 +232,8 @@ public class MainController {
         fruta.clear();
         origen.clear();
         conservantes.setSelected(false);
-        tipo.getSelectionModel().selectFirst();
-        tipoAgua.getSelectionModel().selectFirst();
+        tipo.setValue(null);
+        tipoAgua.setValue(null);
         btnGuardar.setText("Registrar");
     }
 
@@ -241,7 +241,7 @@ public class MainController {
     private void eliminarProducto() {
         Producto producto = productos.getSelectionModel().getSelectedItem();
         if (producto == null) {
-            mensajeProductos.setText("Selecciona un producto para eliminar.");
+            mostrarAviso(mensajeProductos, "Selecciona un producto para eliminar.", false);
             return;
         }
         if (confirmar(mensajeProductos, "¿Eliminar " + producto.getNombre() + "?")) {
@@ -250,7 +250,7 @@ public class MainController {
                 limpiarProducto();
                 mostrarResultadoProductos("Producto eliminado.");
             } catch (PersistenciaException | RuntimeException e) {
-                mensajeProductos.setText(e.getMessage());
+                mostrarAviso(mensajeProductos, e.getMessage(), false);
             }
         }
     }
@@ -259,7 +259,7 @@ public class MainController {
     private void registrarProduccion() {
         Producto producto = productos.getSelectionModel().getSelectedItem();
         if (producto == null) {
-            mensajeProductos.setText("Selecciona un producto para registrar su producción.");
+            mostrarAviso(mensajeProductos, "Selecciona un producto para registrar su producción.", false);
             return;
         }
         try {
@@ -267,24 +267,27 @@ public class MainController {
             produccion.clear();
             mostrarResultadoProductos("Producción registrada.");
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeProductos.setText(e.getMessage());
+            mostrarAviso(mensajeProductos, e.getMessage(), false);
         }
     }
 
     private Producto leerFormulario() {
+        String categoriaSeleccionada = elegido(tipo, "tipo de producto");
         String cod = codigo.getText();
         String nom = nombre.getText();
         double base = decimal(precio, "precio");
         int existencias = entero(stock, "stock");
         int mililitros = entero(volumen, "volumen");
-        if ("Carbonatada".equals(tipo.getValue())) {
+
+        if ("Carbonatada".equals(categoriaSeleccionada)) {
             return new BebidaCarbonatada(cod, nom, base, existencias, mililitros,
                     decimal(gasificacion, "gasificación"), sabor.getText());
-        } else if ("Natural".equals(tipo.getValue())) {
+        } else if ("Natural".equals(categoriaSeleccionada)) {
             return new BebidaNatural(cod, nom, base, existencias, mililitros,
                     decimal(fruta, "porcentaje de fruta"), conservantes.isSelected());
         }
-        return new AguaEmbotellada(cod, nom, base, existencias, mililitros, tipoAgua.getValue(), origen.getText());
+        return new AguaEmbotellada(cod, nom, base, existencias, mililitros,
+                elegido(tipoAgua, "tipo de agua"), origen.getText());
     }
 
     private double decimal(TextField campo, String nombreCampo) {
@@ -318,14 +321,14 @@ public class MainController {
             cargarProductos();
             mensajeProductos.setText("");
         } catch (PersistenciaException e) {
-            mensajeProductos.setText(e.getMessage() + " Comprueba la conexión y el script SQL.");
+            mostrarAviso(mensajeProductos, e.getMessage() + " Comprueba la conexión y el script SQL.", false);
         }
     }
 
     private void mostrarResultadoProductos(String mensaje) {
         actualizarProductos();
         if (mensajeProductos.getText().isEmpty()) {
-            mensajeProductos.setText(mensaje);
+            mostrarAviso(mensajeProductos, mensaje, true);
         }
     }
 
@@ -355,7 +358,7 @@ public class MainController {
             }
             limpiarCliente();
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeClientes.setText(e.getMessage());
+            mostrarAviso(mensajeClientes, e.getMessage(), false);
         }
     }
 
@@ -363,7 +366,7 @@ public class MainController {
     private void editarCliente() {
         Cliente cliente = clientes.getSelectionModel().getSelectedItem();
         if (cliente == null) {
-            mensajeClientes.setText("Selecciona un cliente para editar.");
+            mostrarAviso(mensajeClientes, "Selecciona un cliente para editar.", false);
             return;
         }
         clienteEnEdicion = cliente;
@@ -390,7 +393,7 @@ public class MainController {
     private void eliminarCliente() {
         Cliente cliente = clientes.getSelectionModel().getSelectedItem();
         if (cliente == null) {
-            mensajeClientes.setText("Selecciona un cliente para eliminar.");
+            mostrarAviso(mensajeClientes, "Selecciona un cliente para eliminar.", false);
             return;
         }
         if (confirmar(mensajeClientes, "¿Eliminar a " + cliente.getNombre() + "?")) {
@@ -399,7 +402,7 @@ public class MainController {
                 limpiarCliente();
                 mostrarResultadoClientes("Cliente eliminado.");
             } catch (PersistenciaException e) {
-                mensajeClientes.setText(e.getMessage());
+                mostrarAviso(mensajeClientes, e.getMessage(), false);
             }
         }
     }
@@ -410,14 +413,14 @@ public class MainController {
             cargarClientes();
             mensajeClientes.setText("");
         } catch (PersistenciaException e) {
-            mensajeClientes.setText(e.getMessage() + " Comprueba la conexión y el script SQL.");
+            mostrarAviso(mensajeClientes, e.getMessage() + " Comprueba la conexión y el script SQL.", false);
         }
     }
 
     private void mostrarResultadoClientes(String mensaje) {
         actualizarClientes();
         if (mensajeClientes.getText().isEmpty()) {
-            mensajeClientes.setText(mensaje);
+            mostrarAviso(mensajeClientes, mensaje, true);
         }
     }
 
@@ -475,8 +478,10 @@ public class MainController {
             despachoRepository.crear(numero.getText(), fecha.getValue(), elegido(rutCliente, "cliente"));
             mostrarResultadoDespachos("Despacho creado. Selecciónalo para agregar sus productos.");
             numero.clear();
+            codigoProducto.setValue(null);
+            cantidad.setText("1");
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeDespachos.setText(e.getMessage());
+            mostrarAviso(mensajeDespachos, e.getMessage(), false);
         }
     }
 
@@ -487,8 +492,10 @@ public class MainController {
             despachoRepository.agregarDetalle(despacho.getNumeroDespacho(), elegido(codigoProducto, "producto"),
                     entero(cantidad, "unidades"));
             mostrarResultadoDespachos("Producto agregado al despacho.");
+            codigoProducto.setValue(null);
+            cantidad.setText("1");
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeDespachos.setText(e.getMessage());
+            mostrarAviso(mensajeDespachos, e.getMessage(), false);
         }
     }
 
@@ -503,7 +510,7 @@ public class MainController {
             despachoRepository.quitarDetalle(despacho.getNumeroDespacho(), detalle.getProducto().getCodigo());
             mostrarResultadoDespachos("Producto quitado del despacho.");
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeDespachos.setText(e.getMessage());
+            mostrarAviso(mensajeDespachos, e.getMessage(), false);
         }
     }
 
@@ -514,9 +521,11 @@ public class MainController {
             if (confirmar(mensajeDespachos, "¿Confirmar el despacho " + despacho.getNumeroDespacho() + "?")) {
                 despachoRepository.confirmar(despacho.getNumeroDespacho());
                 mostrarResultadoDespachos("Despacho confirmado. El inventario está actualizado.");
+                codigoProducto.setValue(null);
+                cantidad.setText("1");
             }
         } catch (PersistenciaException | StockInsuficienteException | RuntimeException e) {
-            mensajeDespachos.setText(e.getMessage());
+            mostrarAviso(mensajeDespachos, e.getMessage(), false);
         }
     }
 
@@ -527,9 +536,12 @@ public class MainController {
             if (confirmar(mensajeDespachos, "¿Cancelar el despacho " + despacho.getNumeroDespacho() + "?")) {
                 despachoRepository.cancelar(despacho.getNumeroDespacho());
                 mostrarResultadoDespachos("Despacho cancelado.");
+                numero.clear();
+                codigoProducto.setValue(null);
+                cantidad.setText("1");
             }
         } catch (PersistenciaException | RuntimeException e) {
-            mensajeDespachos.setText(e.getMessage());
+            mostrarAviso(mensajeDespachos, e.getMessage(), false);
         }
     }
 
@@ -555,17 +567,20 @@ public class MainController {
             cargarDespachos();
             mensajeDespachos.setText("");
         } catch (PersistenciaException e) {
-            mensajeDespachos.setText(e.getMessage() + " Comprueba la conexión y el script SQL.");
+            mostrarAviso(mensajeDespachos, e.getMessage() + " Comprueba la conexión y el script SQL.", false);
         }
     }
 
     private void mostrarResultadoDespachos(String mensaje) {
         actualizarDespachos();
         if (mensajeDespachos.getText().isEmpty()) {
-            mensajeDespachos.setText(mensaje);
+            mostrarAviso(mensajeDespachos, mensaje, true);
         }
     }
-
+    private void mostrarAviso(Label etiqueta, String mensaje, boolean correcto) {
+        etiqueta.setStyle(correcto ? "-fx-text-fill: #146C2E;" : "-fx-text-fill: #B00020;");
+        etiqueta.setText(mensaje);
+    }
     // Historial
     private void configurarHistorial() {
         colHistorialNumero.setCellValueFactory(celda -> new SimpleStringProperty(String.valueOf(celda.getValue().getNumeroDespacho())));
@@ -585,7 +600,7 @@ public class MainController {
     private void verDetalle() {
         Despacho despacho = historial.getSelectionModel().getSelectedItem();
         if (despacho == null) {
-            mensajeHistorial.setText("Selecciona un despacho para ver su detalle.");
+            mostrarAviso(mensajeHistorial, "Selecciona un despacho para ver su detalle.", false);
             return;
         }
         try {
@@ -601,7 +616,7 @@ public class MainController {
             ventana.setScene(escena);
             ventana.show();
         } catch (IOException e) {
-            mensajeHistorial.setText("No se pudo abrir el detalle del despacho.");
+            mostrarAviso(mensajeHistorial, "No se pudo abrir el detalle del despacho.", false);
         }
     }
 
@@ -611,7 +626,7 @@ public class MainController {
             cargarHistorial();
             mensajeHistorial.setText("");
         } catch (PersistenciaException e) {
-            mensajeHistorial.setText(e.getMessage() + " Comprueba la conexión y el script SQL.");
+            mostrarAviso(mensajeHistorial, e.getMessage() + " Comprueba la conexión y el script SQL.", false);
         }
     }
 

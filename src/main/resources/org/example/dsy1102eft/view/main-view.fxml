@@ -15,18 +15,18 @@
                         <VBox spacing="10" prefWidth="340" minWidth="320">
                             <Label text="Datos del producto"/>
                             <GridPane hgap="12" vgap="8">
-                                <Label text="Código" GridPane.rowIndex="0"/>
-                                <TextField fx:id="codigo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                                <Label text="Nombre" GridPane.rowIndex="1"/>
-                                <TextField fx:id="nombre" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                                <Label text="Precio base" GridPane.rowIndex="2"/>
-                                <TextField fx:id="precio" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                                <Label text="Stock inicial" GridPane.rowIndex="3"/>
-                                <TextField fx:id="stock" text="0" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                                <Label text="Volumen (ml)" GridPane.rowIndex="4"/>
-                                <TextField fx:id="volumen" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-                                <Label text="Categoría" GridPane.rowIndex="5"/>
-                                <ComboBox fx:id="tipo" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                                <Label text="Categoría" GridPane.rowIndex="0"/>
+                                <ComboBox fx:id="tipo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                <Label text="Código" GridPane.rowIndex="1"/>
+                                <TextField fx:id="codigo" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                <Label text="Nombre" GridPane.rowIndex="2"/>
+                                <TextField fx:id="nombre" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                <Label text="Precio base" GridPane.rowIndex="3"/>
+                                <TextField fx:id="precio" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                <Label text="Stock inicial" GridPane.rowIndex="4"/>
+                                <TextField fx:id="stock" text="0" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                                <Label text="Volumen (ml)" GridPane.rowIndex="5"/>
+                                <TextField fx:id="volumen" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
                             </GridPane>
                             <GridPane fx:id="datosCarbonatada" hgap="12" vgap="8">
                                 <Label text="Gasificación (%)"/>
