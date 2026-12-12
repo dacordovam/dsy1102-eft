@@ -279,6 +279,13 @@ public class MainController {
         int existencias = entero(stock, "stock");
         int mililitros = entero(volumen, "volumen");
 
+        if (cod.trim().isEmpty()){
+            throw new IllegalArgumentException("No se puede ingresar un codigo vacío");
+        }
+        if ((Double.parseDouble(precio.getText())) > 10000) {
+            throw new IllegalArgumentException("El precio del producto no puede exceder los $10.000");
+        }
+
         if ("Carbonatada".equals(categoriaSeleccionada)) {
             return new BebidaCarbonatada(cod, nom, base, existencias, mililitros,
                     decimal(gasificacion, "gasificación"), sabor.getText());
