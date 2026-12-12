@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClienteDAOImpl implements ClienteDAO {
+    private static int minimo;
+
     public List<Cliente> obtenerTodos() throws PersistenciaException {
         List<Cliente> clientes = new ArrayList<>();
         try (Connection conexion = ConexionBD.getConnection();
@@ -38,8 +40,8 @@ public class ClienteDAOImpl implements ClienteDAO {
         try (Connection conexion = ConexionBD.getConnection(); PreparedStatement sentencia = conexion.prepareStatement(sql)) {
             sentencia.setString(1, campo(cliente.getNombre(), "nombre", 120));
             sentencia.setString(2, campo(cliente.getDireccion(), "dirección", 200));
-            sentencia.setString(3, campo(cliente.getTelefono(), "teléfono", 40));
-            sentencia.setString(4, campo(cliente.getRut(), "RUT", 25));
+            sentencia.setString(3, campo(cliente.getTelefono(), "teléfono", 9, 9));
+            sentencia.setString(4, campo(cliente.getRut(), "RUT", 9));
             if (sentencia.executeUpdate() != 1) {
                 throw new PersistenciaException("El cliente ya no existe.");
             }
@@ -62,10 +64,23 @@ public class ClienteDAOImpl implements ClienteDAO {
         }
     }
 
+    public ClienteDAOImpl() {
+    }
+
+    private static String campo(String texto, String nombre, int maximo, int minimo) {
+        if (texto == null || texto.isBlank() || texto.trim().length() < minimo || texto.trim().length() > maximo) {
+            throw new IllegalArgumentException("Completa " + nombre + " (máximo " + maximo + " caracteres).");
+        }
+        return texto.trim();
+
+    }
+
     private static String campo(String texto, String nombre, int maximo) {
         if (texto == null || texto.isBlank() || texto.trim().length() > maximo) {
             throw new IllegalArgumentException("Completa " + nombre + " (máximo " + maximo + " caracteres).");
         }
+
         return texto.trim();
+
     }
 }
